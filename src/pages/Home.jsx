@@ -310,8 +310,12 @@ export default function Home() {
                   ></i> */}
                   <img
                     src={myImage}
-                    alt="Madhan - Developer"
+                    alt="Madhan G, Python and software developer"
                     className="about-profile-image"
+                    width="800"
+                    height="800"
+                    loading="lazy"
+                    decoding="async"
                   />
                 </div>
                 {/* <div className="about-image-decoration"></div> */}

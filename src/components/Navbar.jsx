@@ -14,6 +14,9 @@ const links = [
 export default function Navbar({ scrolled }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState('hero');
+  const [theme, setTheme] = useState(() =>
+    document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
+  );
 
   useEffect(() => {
     const handleScroll = () => {
@@ -30,6 +33,11 @@ export default function Navbar({ scrolled }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute('content', theme === 'light' ? '#f8fafc' : '#000000');
+  }, [theme]);
+
   const navigate = (event, id) => {
     event.preventDefault();
     const target = document.getElementById(id);
@@ -40,9 +48,17 @@ export default function Navbar({ scrolled }) {
     setMenuOpen(false);
   };
 
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    localStorage.setItem('portfolio-theme', nextTheme);
+  };
+
   return (
-    <nav className={`navbar${scrolled ? ' scrolled' : ''}`} id="navbar">
-      <div className="nav-container">
+    <header>
+      <nav className={`navbar${scrolled ? ' scrolled' : ''}`} id="navbar">
+        <div className="nav-container">
         <a href="#hero" className="nav-logo" onClick={(e) => navigate(e, 'hero')}>MG</a>
         <ul className={`nav-links${menuOpen ? ' active' : ''}`} id="nav-links">
           {links.map(([id, label]) => (
@@ -51,15 +67,28 @@ export default function Navbar({ scrolled }) {
             </li>
           ))}
         </ul>
-        <button
-          className={`mobile-menu-btn${menuOpen ? ' active' : ''}`}
-          id="mobile-menu-btn"
-          aria-label="Toggle menu"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </nav>
+        <div className="nav-actions">
+          <button
+            className="theme-toggle"
+            type="button"
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            onClick={toggleTheme}
+          >
+            <i className={`fas ${theme === 'dark' ? 'fa-moon' : 'fa-sun'}`} aria-hidden="true"></i>
+          </button>
+          <button
+            className={`mobile-menu-btn${menuOpen ? ' active' : ''}`}
+            id="mobile-menu-btn"
+            aria-label="Toggle menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+        </div>
+      </nav>
+    </header>
   );
 }
